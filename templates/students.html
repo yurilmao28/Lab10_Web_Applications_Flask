@@ -1,0 +1,79 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Student Management System</h2>
+
+<p>
+    Logged in as: <strong>{{ current_user.email }}</strong>
+</p>
+
+<p>
+    User Role: <strong>{{ current_user.role|capitalize }}</strong>
+</p>
+
+{% if current_user.role == 'admin' %}
+
+    <h3>Add New Student</h3>
+
+    <form method="POST" action="{{ url_for('add_student') }}">
+        <input
+            type="text"
+            name="name"
+            placeholder="Full Name"
+            required
+        >
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+        >
+
+        <button type="submit">Add Student</button>
+    </form>
+
+{% else %}
+
+    <p>You have viewer access. You can only view student records.</p>
+
+{% endif %}
+
+
+<h3>Student List</h3>
+
+{% if students %}
+
+    <ul>
+        {% for student in students %}
+
+            <li>
+                <strong>{{ student.full_name }}</strong>
+                ({{ student.email }})
+
+                {% if current_user.role == 'admin' %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('delete_student', id=student.id) }}"
+                        style="display:inline;"
+                    >
+                        <button type="submit">Delete</button>
+                    </form>
+
+                {% endif %}
+
+            </li>
+
+        {% endfor %}
+    </ul>
+
+{% else %}
+
+    <p>No student records available yet.</p>
+
+{% endif %}
+
+{% endblock %}
